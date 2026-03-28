@@ -2,7 +2,7 @@
 //  Jailbreaker.m
 //  Dopamine
 //
-//  Created by Lars Fröder on 10.01.24.
+//  Created by Lars FrÃ¶der on 10.01.24.
 //
 
 #import "DOJailbreaker.h"
@@ -225,7 +225,7 @@ typedef NS_ENUM(NSInteger, JBErrorCode) {
     kwrite32(proc + koffsetof(proc, svgid), 0);
     kwrite32(ucred + koffsetof(ucred, rgid), 0);
     kwrite32(ucred + koffsetof(ucred, svgid), 0);
-    kwrite32(ucred + koffsetof(ucred, groups), 0);
+    kwrite32(ucred + koffsetof(ucred, groups), 0); 
     
     // Add P_SUGID
     uint32_t flag = kread32(proc + koffsetof(proc, flag));
@@ -497,26 +497,31 @@ void *boomerang_server(struct boomerang_info *info)
     NSString *startLog = [NSString stringWithFormat:@"Starting Jailbreak (Model: %s, %@, Configuration: {removeJailbreak=%d, tweakInjection=%d, idownload=%d, appJIT=%d})", systemInfo.machine, NSProcessInfo.processInfo.operatingSystemVersionString, removeJailbreakEnabled, tweaksEnabled, idownloadEnabled, appJITEnabled];
     [[DOUIManager sharedInstance] sendLog:startLog debug:YES];
     
-    *errOut = [self gatherSystemInformation];
-    if (*errOut) return;
-    *errOut = [self doExploitation];
-    if (*errOut) return;
+    // Do our own exploitation instead
+
+    // *errOut = [self gatherSystemInformation];
+    // if (*errOut) return;
+    // *errOut = [self doExploitation];
+    // if (*errOut) return;
     
     gSystemInfo.jailbreakSettings.markAppsAsDebugged = appJITEnabled;
     gSystemInfo.jailbreakSettings.jetsamMultiplier = jetsamMultiplierOption ? (jetsamMultiplierOption.doubleValue / 2) : 0;
     
-    [[DOUIManager sharedInstance] sendLog:DOLocalizedString(@"Building Phys R/W Primitive") debug:NO];
-    *errOut = [self buildPhysRWPrimitive];
-    if (*errOut) return;
-    [[DOUIManager sharedInstance] sendLog:DOLocalizedString(@"Cleaning Up Exploits") debug:NO];
-    *errOut = [self cleanUpExploits];
-    if (*errOut) return;
+    // [[DOUIManager sharedInstance] sendLog:DOLocalizedString(@"Building Phys R/W Primitive") debug:NO];
+    // *errOut = [self buildPhysRWPrimitive];
+    // if (*errOut) return;
+    // [[DOUIManager sharedInstance] sendLog:DOLocalizedString(@"Cleaning Up Exploits") debug:NO];
+    // *errOut = [self cleanUpExploits];
+    //if (*errOut) return;
     
     // We will not be able to reset this after elevating privileges, so do it now
     if (removeJailbreakEnabled) [[DOPreferenceManager sharedManager] setPreferenceValue:@NO forKey:@"removeJailbreakEnabled"];
 
+    // TODO: Add a wait here to wait for Darksword to elevate privileges
     [[DOUIManager sharedInstance] sendLog:DOLocalizedString(@"Elevating Privileges") debug:NO];
     *errOut = [self elevatePrivileges];
+
+    // Continue like normal & setup jb
     if (*errOut) return;
     *errOut = [self showNonDefaultSystemApps];
     if (*errOut) return;

@@ -101,6 +101,11 @@ void jbinfo_initialize_hardcoded_offsets(void)
 	gSystemInfo.kernelConstant.TFRO_PLATFORM            = 0x400;
 	gSystemInfo.kernelConstant.TFRO_HARDENED            = 0x0;
 
+	// ifnet
+	gSystemInfo.kernelStruct.ifnet.if_link_next = 0x58;
+	gSystemInfo.kernelStruct.ifnet.if_index     = 0x188;
+	gSystemInfo.kernelStruct.ifnet.if_igi       = 0x2F8;
+
 	gSystemInfo.kernelStruct.IOSurface.memoryDescriptor = 0x38;
 	gSystemInfo.kernelStruct.IOMachPort.object = 0;
 

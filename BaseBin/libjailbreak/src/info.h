@@ -89,6 +89,7 @@ struct system_info {
 		uint64_t mach_kobj_count;
 		uint64_t pmap_first_pnum;
 		uint64_t vm_pages_radix_root;
+		uint64_t if_gifnet;
 
 		// Non-SPTM only
 		uint64_t ptov_table;
@@ -372,6 +373,31 @@ struct system_info {
 
 			uint32_t struct_size;
 		} sptm_frame_type_descriptor;
+
+		struct {
+			uint32_t igi_version;
+			uint32_t struct_size;
+		} igmp_ifinfo;
+
+		struct {
+			uint64_t inm_addr;       // +0x00 — multicast IP
+			uint32_t inm_debug;      // +0x14
+			uint8_t flag;            // +0x18
+			uint64_t back_ptr;       // +0x20
+			// ... padding for arm64e PAC (decl_lck_mtx_data) ...
+			uint64_t inm_ifp;        // +0x60 — ifnet*
+			uint8_t inm_in_nrele;    // +0x74
+			uint64_t inm_igi;        // +0x78 — igmp_ifinfo* (arm64e: 0x58 non-PAC + 0x20 PAC)
+			uint64_t inm_link_sle_next; // +0x80
+			uint64_t inm_nrele_link;    // +0x88
+			uint32_t inm_nrelecnt;      // +0x98
+		} in_multi;
+
+		struct {
+			uint32_t if_link_next;
+			uint32_t if_index;
+			uint32_t if_igi;
+		} ifnet;
 	} kernelStruct;
 };
 
@@ -453,6 +479,7 @@ extern struct system_info gSystemInfo;
 	iterator(ctx, kernelSymbol.mach_kobj_count); \
 	iterator(ctx, kernelSymbol.pmap_first_pnum); \
 	iterator(ctx, kernelSymbol.vm_pages_radix_root); \
+	iterator(ctx, kernelSymbol.if_gifnet); \
 	iterator(ctx, kernelSymbol.ptov_table); \
 	iterator(ctx, kernelSymbol.developer_mode_enabled); \
 	iterator(ctx, kernelSymbol.ppl_trust_cache_rt); \
@@ -645,6 +672,23 @@ extern struct system_info gSystemInfo;
 	\
 	iterator(ctx, kernelStruct.sptm_frame_type_descriptor.type); \
 	iterator(ctx, kernelStruct.sptm_frame_type_descriptor.struct_size); \
+	\
+	iterator(ctx, kernelStruct.in_multi.inm_addr); \
+	iterator(ctx, kernelStruct.in_multi.inm_debug); \
+	iterator(ctx, kernelStruct.in_multi.flag); \
+	iterator(ctx, kernelStruct.in_multi.back_ptr); \
+	iterator(ctx, kernelStruct.in_multi.inm_ifp); \
+	iterator(ctx, kernelStruct.in_multi.inm_in_nrele); \
+	iterator(ctx, kernelStruct.in_multi.inm_igi); \
+	iterator(ctx, kernelStruct.in_multi.inm_link_sle_next); \
+	iterator(ctx, kernelStruct.in_multi.inm_nrele_link); \
+	iterator(ctx, kernelStruct.in_multi.inm_nrelecnt); \
+	iterator(ctx, kernelStruct.igmp_ifinfo.igi_version); \
+	iterator(ctx, kernelStruct.igmp_ifinfo.struct_size); \
+	\
+	iterator(ctx, kernelStruct.ifnet.if_link_next); \
+	iterator(ctx, kernelStruct.ifnet.if_index); \
+	iterator(ctx, kernelStruct.ifnet.if_igi); \
 	\
 	iterator(ctx, kernelStruct.RBLink.rbe_left); \
 	iterator(ctx, kernelStruct.RBLink.rbe_right); \

@@ -34,9 +34,10 @@ extern kern_return_t IOConnectCallMethod(io_connect_t conn, uint32_t index,
 extern kern_return_t IOConnectCallAsyncMethod(io_connect_t conn,
     uint32_t port_index, mach_port_t notify_port, uint64_t reference,
     const void *input_scalar, uint32_t input_scalar_cnt,
-    const io_struct_in_out_t *input_structure,
+    const void *input_structure,
     size_t input_structureCnt, void *output_structure,
-    size_t *output_structureCnt);
+    size_t *output_structureCnt,
+    void *output_scalar, uint32_t *output_scalar_cnt);
 
 // IOSurface UAF constants
 #define IOSURFACE_UAF_PIXEL_FORMAT 0x1EA5CACE

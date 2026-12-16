@@ -377,6 +377,10 @@ struct system_info {
 		struct {
 			uint32_t igi_version;
 			uint32_t struct_size;
+			uint32_t igi_v2q_ifq_head;    // +0xB0 (arm64e) — mbuf ptr target
+			uint32_t igi_v2q_ifq_tail;    // +0xB8 (arm64e)
+			uint32_t igi_v2q_ifq_len;     // +0xC0 (arm64e) — increment target
+			uint32_t igi_relinmhead;      // +0x88 (arm64e)
 		} igmp_ifinfo;
 
 		struct {
@@ -685,6 +689,10 @@ extern struct system_info gSystemInfo;
 	iterator(ctx, kernelStruct.in_multi.inm_nrelecnt); \
 	iterator(ctx, kernelStruct.igmp_ifinfo.igi_version); \
 	iterator(ctx, kernelStruct.igmp_ifinfo.struct_size); \
+	iterator(ctx, kernelStruct.igmp_ifinfo.igi_v2q_ifq_head); \
+	iterator(ctx, kernelStruct.igmp_ifinfo.igi_v2q_ifq_tail); \
+	iterator(ctx, kernelStruct.igmp_ifinfo.igi_v2q_ifq_len); \
+	iterator(ctx, kernelStruct.igmp_ifinfo.igi_relinmhead); \
 	\
 	iterator(ctx, kernelStruct.ifnet.if_link_next); \
 	iterator(ctx, kernelStruct.ifnet.if_index); \

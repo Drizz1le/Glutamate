@@ -12,9 +12,31 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <mach/mach.h>
-#import <IOKit/IOKit.h>
 #import <IOSurface/IOSurfaceRef.h>
 #import <Foundation/Foundation.h>
+
+/* Minimal IOKit C declarations — needed because
+ * <IOKit/IOKit.h> may not be present in all SDKs.
+ * io_connect_t is just a mach_port_t alias.
+ */
+typedef mach_port_t io_connect_t;
+typedef mach_port_t io_service_t;
+
+extern kern_return_t IOServiceOpen(io_service_t service,
+    task_port_t owning_task, uint32_t type,
+    io_connect_t *connect);
+extern kern_return_t IOServiceClose(io_connect_t connect);
+extern io_service_t IOServiceGetMatchingService(mach_port_t masterPort,
+    void *matching);
+extern void *IOServiceMatching(const char *name);
+extern kern_return_t IOConnectCallMethod(io_connect_t conn, uint32_t index,
+    ...);
+extern kern_return_t IOConnectCallAsyncMethod(io_connect_t conn,
+    uint32_t port_index, mach_port_t notify_port, uint64_t reference,
+    const void *input_scalar, uint32_t input_scalar_cnt,
+    const io_struct_in_out_t *input_structure,
+    size_t input_structureCnt, void *output_structure,
+    size_t *output_structureCnt);
 
 // IOSurface UAF constants
 #define IOSURFACE_UAF_PIXEL_FORMAT 0x1EA5CACE

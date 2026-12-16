@@ -253,10 +253,10 @@
 		8CF3E8662F72D57800931CA8 /* DarkSword.m in Sources */ = {isa = PBXBuildFile; fileRef = 8CF3E85B2F72D50200931CA8 /* DarkSword.m */; };
 		8CF3E8672F72DD9400931CA8 /* DarkSword.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8CF3E8582F72D45800931CA8 /* DarkSword.framework */; };
 		8CF3E8682F72DD9400931CA8 /* DarkSword.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 8CF3E8582F72D45800931CA8 /* DarkSword.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		9A0000012DIOS27A /* ios27.m in Sources */ = {isa = PBXBuildFile; fileRef = 9A0000032DIOS27A /* ios27.m */; };
-		9A0000022DIOS27A /* igmp.c in Sources */ = {isa = PBXBuildFile; fileRef = 9A0000042DIOS27A /* igmp.c */; };
-		9A0000032DIOS27A /* ios27.h in Headers */ = {isa = PBXBuildFile; fileRef = 9A0000052DIOS27A /* ios27.h */; settings = {ATTRIBUTES = (Public, ); }; };
-		9A0000042DIOS27A /* Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 9A0000062DIOS27A /* Info.plist */; };
+		9A0000012DIOS27A /* ios27.m in Sources */ = {isa = PBXBuildFile; fileRef = 9A0000172DIOS27A /* ios27.m */; };
+		9A0000022DIOS27A /* igmp.c in Sources */ = {isa = PBXBuildFile; fileRef = 9A0000182DIOS27A /* igmp.c */; };
+		9A0000032DIOS27A /* ios27.h in Headers */ = {isa = PBXBuildFile; fileRef = 9A0000192DIOS27A /* ios27.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		9A0000042DIOS27A /* Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 9A00001A2DIOS27A /* Info.plist */; };
 		9A0000052DIOS27A /* ios27.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9A0000082DIOS27A /* ios27.framework */; };
 		9A0000062DIOS27A /* ios27.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 9A0000082DIOS27A /* ios27.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
@@ -711,10 +711,10 @@
 		9A0000082DIOS27A /* ios27.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = ios27.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		8CF3E85B2F72D50200931CA8 /* DarkSword.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DarkSword.m; sourceTree = "<group>"; };
 		8CF3E85E2F72D51200931CA8 /* DarkSword.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DarkSword.h; sourceTree = "<group>"; };
-		9A0000032DIOS27A /* ios27.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ios27.m; sourceTree = "<group>"; };
-		9A0000042DIOS27A /* igmp.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = igmp.c; sourceTree = "<group>"; };
-		9A0000052DIOS27A /* ios27.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ios27.h; sourceTree = "<group>"; };
-		9A0000062DIOS27A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		9A0000172DIOS27A /* ios27.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ios27.m; sourceTree = "<group>"; };
+		9A0000182DIOS27A /* igmp.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = igmp.c; sourceTree = "<group>"; };
+		9A0000192DIOS27A /* ios27.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ios27.h; sourceTree = "<group>"; };
+		9A00001A2DIOS27A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		C075B0CB2B8F2BCE009A26BB /* th */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = th; path = th.lproj/Localizable.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -1411,10 +1411,10 @@
 		9A0000092DIOS27A /* ios27 */ = {
 			isa = PBXGroup;
 			children = (
-				9A0000032DIOS27A /* ios27.m */,
-				9A0000042DIOS27A /* igmp.c */,
-				9A0000052DIOS27A /* ios27.h */,
-				9A0000062DIOS27A /* Info.plist */,
+				9A0000172DIOS27A /* ios27.m */,
+				9A0000182DIOS27A /* igmp.c */,
+				9A0000192DIOS27A /* ios27.h */,
+				9A00001A2DIOS27A /* Info.plist */,
 			);
 			path = ios27;
 			sourceTree = "<group>";
@@ -3388,8 +3388,12 @@
 				ENABLE_TESTABILITY = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"$(SRCROOT)/Dopamine/Dependencies/*",
-					"$(PROJECT_DIR)/Dopamine/Exploits",
+					"$(PROJECT_DIR)/Frameworks",
+					"$(SRCROOT)/../../BaseBin/.include",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../../BaseBin/.build",
 				);
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
@@ -3399,11 +3403,9 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
-					"$(SRCROOT)/Dopamine/Dependencies/*",
-					"$(SRCROOT)/Dopamine/Dependencies/libjailbreak/include",
-					"$(SRCROOT)/Dopamine/Dependencies/libchoma/include",
-					"$(SRCROOT)/Dopamine/Dependencies/libxpf/include",
-					"$(SRCROOT)/Dopamine/Exploits/kfd/Exploit/libkfd",
+					"$(SRCROOT)/../../BaseBin/.include",
+					"$(SRCROOT)/../../BaseBin/ChOma/src",
+					"$(SRCROOT)/../../BaseBin/XPF/src",
 				);
 				INFOPLIST_FILE = "$(SRCROOT)/Dopamine/Exploits/ios27/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = ios27;
@@ -3449,17 +3451,19 @@
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"$(SRCROOT)/Dopamine/Dependencies/*",
-					"$(PROJECT_DIR)/Dopamine/Exploits",
+					"$(PROJECT_DIR)/Frameworks",
+					"$(SRCROOT)/../../BaseBin/.include",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../../BaseBin/.build",
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
-					"$(SRCROOT)/Dopamine/Dependencies/*",
-					"$(SRCROOT)/Dopamine/Dependencies/libjailbreak/include",
-					"$(SRCROOT)/Dopamine/Dependencies/libchoma/include",
-					"$(SRCROOT)/Dopamine/Dependencies/libxpf/include",
-					"$(SRCROOT)/Dopamine/Exploits/kfd/Exploit/libkfd",
+					"$(SRCROOT)/../../BaseBin/.include",
+					"$(SRCROOT)/../../BaseBin/ChOma/src",
+					"$(SRCROOT)/../../BaseBin/XPF/src",
 				);
 				INFOPLIST_FILE = "$(SRCROOT)/Dopamine/Exploits/ios27/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = ios27;

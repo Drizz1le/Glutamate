@@ -84,4 +84,7 @@ bool iosurface_uaf_is_ready(void);
 // Extract kernel pointer from zone data leak
 uint64_t iosurface_get_kptr_leak(void);
 
+// kreadbuf-compatible wrapper: reads arbitrary kernel memory via useCount gadget
+int iosurface_uaf_kreadbuf(uint64_t kaddr, void *output, size_t size);
+
 #endif /* IOSurfaceKRead_h */

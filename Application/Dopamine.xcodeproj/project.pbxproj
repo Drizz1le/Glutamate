@@ -257,9 +257,9 @@
 		9A0000022DIOS27A /* igmp.c in Sources */ = {isa = PBXBuildFile; fileRef = 9A0000182DIOS27A /* igmp.c */; };
 		9A0000032DIOS27A /* ios27.h in Headers */ = {isa = PBXBuildFile; fileRef = 9A0000192DIOS27A /* ios27.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		9A0000042DIOS27A /* Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 9A00001A2DIOS27A /* Info.plist */; };
-		9A0000172DIOS27A /* IOSurface.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8C5FA9412BDD503D008C246F /* IOSurface.framework */; };
-		9A0000182DIOS27A /* IOKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8C5FA93F2BDD5039008C246F /* IOKit.framework */; };
-		9A0000192DIOS27A /* libjailbreak.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 8CDD08422B4F6DD800A32B61 /* libjailbreak.dylib */; platformFilter = ios; };
+		9A0000F12DIOS27A /* IOSurface.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8C5FA9412BDD503D008C246F /* IOSurface.framework */; };
+		9A0000F22DIOS27A /* IOKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8C5FA93F2BDD5039008C246F /* IOKit.framework */; };
+		9A0000F32DIOS27A /* libjailbreak.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 8CDD08422B4F6DD800A32B61 /* libjailbreak.dylib */; platformFilter = ios; };
 		9A0000062DIOS27A /* ios27.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 9A0000082DIOS27A /* ios27.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -874,9 +874,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				9A0000172DIOS27A /* IOSurface.framework in Frameworks */,
-				9A0000182DIOS27A /* IOKit.framework in Frameworks */,
-				9A0000192DIOS27A /* libjailbreak.dylib in Frameworks */,
+				9A0000F12DIOS27A /* IOSurface.framework in Frameworks */,
+				9A0000F22DIOS27A /* IOKit.framework in Frameworks */,
+				9A0000F32DIOS27A /* libjailbreak.dylib in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -125,6 +125,15 @@ if [ -f "$PBXPROJ" ]; then
   fi
 fi
 
+# ── 10. Check pbxproj: no duplicate UUIDs across different isa types ──
+echo "=== Check: no duplicate UUIDs in pbxproj ==="
+if [ -f "$PBXPROJ" ]; then
+  # Extract all UUID assignments (UUID /* comment */ = {isa = TYPE)
+  grep -oE '^\t\t[A-Z0-9]{24} /\*' "$PBXPROJ" 2>/dev/null | awk '{print $1}' | sort | uniq -d | while read -r dup; do
+    err "pbxproj: UUID $dup appears multiple times as a top-level object"
+  done || true
+fi
+
 echo ""
 if [ "$ERRORS" -gt 0 ]; then
   echo "FAILED: $ERRORS error(s) found"

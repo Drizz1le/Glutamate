@@ -119,4 +119,4 @@ struct pipe (XNU bsd/sys/pipe.h):
 - [x] AVE2→IGMP bridge: verify igi_version after OOB, skip explicit downgrade if corrupted
 - [x] iosurface_discover_ptov_table() scan fallback for when ksymbol unavailable
 - [ ] Add igi_v2q sub-offsets to info.h (not strictly needed, using defines in igmp.h)
-- [ ] Waiting: CI run for latest push (AVE2 bridge + ptov scan)
+- [x] CI build 49962467853 PASSED — all changes compile with zero code warnings

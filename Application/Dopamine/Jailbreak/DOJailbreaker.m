@@ -275,10 +275,10 @@ typedef NS_ENUM(NSInteger, JBErrorCode) {
     kwrite32(ucred + koffsetof(ucred, svgid), 0);
     kwrite32(ucred + koffsetof(ucred, groups), 0);
     
-    // Add P_SUGID
+    // Clear P_SUGID
     uint32_t flag = kread32(proc + koffsetof(proc, flag));
     if ((flag & P_SUGID) != 0) {
-        flag &= P_SUGID;
+        flag &= ~P_SUGID;
         kwrite32(proc + koffsetof(proc, flag), flag);
     }
     

@@ -1880,6 +1880,7 @@
 				9A00000B2DIOS27A /* Headers */,
 				9A00000C2DIOS27A /* Sources */,
 				9A00000D2DIOS27A /* Frameworks */,
+				9A0000FA2DIOS27A /* ShellScript */,
 			);
 			buildRules = (
 			);
@@ -2092,6 +2093,24 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		9A0000FA2DIOS27A /* ShellScript */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "install_name_tool -change \"@loader_path/libjailbreak.dylib\" \"@executable_path/libjailbreak.dylib\" \"$BUILT_PRODUCTS_DIR/$EXECUTABLE_PATH\"\n";
+		};
 		2F11A319301BFDAE00C1C9F0 /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;

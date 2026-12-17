@@ -182,9 +182,60 @@ On iPad Air M2 (arm64e, SPTM, iOS 27.0.1), jailbreak hangs after exploit_init re
 1. **kwrite range**: `igmp_pipe_kwritebuf` (igmp.c:527) is an OOB write from a corrupted pipe buffer.
    Can only write to addresses >= `pipe_buf_kva` (line 535). If proc/ucred KVA < pipe_buf_kva,
    `elevatePrivileges` kwrite32 calls return -1 silently. Needs hardware testing.
-2. **P_SUGID bug** (DOJailbreaker.m:281): `flag &= P_SUGID` should be `flag &= ~P_SUGID`.
-   Upstream bug (exists in 3.0.13). Clears all flags except P_SUGID instead of clearing P_SUGID.
+2. ~~**P_SUGID bug**~~ FIXED (commit 08a243f): `flag &= ~P_SUGID` now correct.
 3. **phase3 proc_csflags_clear**: Wrong API for P_SUGID. P_SUGID is in proc.flag, not proc_ro.csflags.
    proc_csflags_update writes to SPTM-protected proc_ro. Phase3 failure is not fatal.
 4. **Trust cache**: Needs SPTM-bypassed physwrite for PTE manipulation. Bootstrap may fail.
 5. **Phase4 SPTM bypass**: stub/no-op. Full jailbreak on A14+ iOS 27 needs a real bypass module.
+
+## CRITICAL: IOSurfaceKRead kread gadget is non-functional (commit 08a243f analysis)
+
+### Problem
+`iosurface_usecount_gadget_read` (IOSurfaceKRead.m:208) does NOT perform arbitrary kernel reads.
+It just returns the IOSurface use count (a small integer like 1 or 2) every single time.
+
+### Root cause (3 fundamental bugs)
+1. **Selector 16 = `s_get_use_count`**: Returns the surface's retain count. NOT a pointer-following
+   gadget. No matter what you spray, it reads from the same fixed offset in the IOSurface object.
+   It cannot read from an arbitrary kernel address.
+
+2. **Spray targets wrong zone**: `iosurface_uaf_spray_zone` creates 512 new IOSurface objects.
+   These go into the IOSurface zone, but the UAF is on the IOSurfaceRootUserClient object
+   (freed by IOServiceClose). Different zone, different allocation size. The spray never fills
+   the freed slot.
+
+3. **Connection is reopened after UAF**: After `IOServiceClose(g_iosurface_connect)`, the code
+   opens a NEW connection. The new connection has its own user client object — NOT the freed one.
+   IOConnectCallMethod on the new connection operates on the new user client, not the dangling one.
+   There is no UAF exploitation happening.
+
+4. **16-bit address encoding**: `((uint32_t)fake_ptr & 0xFFFF) | 0xFACE` only captures 16 bits
+   of the target address. A 64-bit kernel address needs all 8 bytes.
+
+### Impact
+- `iosurface_uaf_kreadbuf` returns the surface use count (small int) for every read
+- `iosurface_uaf_is_ready()` returns true (the UAF chain "completes" without error)
+- `gPrimitives.kreadbuf` is set to a function that returns garbage
+- All downstream reads (kernel slide, jbinfo_initialize_boot_constants, translation_init,
+  elevatePrivileges) operate on garbage data
+- No crash because kernel reads from valid-ish addresses don't panic
+- Jailbreak silently fails: appears to complete but nothing actually changes
+
+### What kfd's IOSurface kread actually does (for comparison)
+kfd maps kernel pages to userspace via PUAF, then reads IOSurface objects directly from
+userspace mappings. It's NOT an IOSurface vulnerability — IOSurface is just a container.
+Our CVE-2026-112477 is a different class of bug (IOSurface-specific UAF).
+
+### What a real IOSurface UAF kread needs
+1. Use OOL Mach messages (not new IOSurface objects) to fill the freed UserClient zone slot
+2. Keep the DANGLING mach port/connection — don't reopen
+3. Encode the full 64-bit target address in the spray data at the right offset
+4. Use a selector that follows a controlled pointer (not useCount which reads inline data)
+5. Candidate: s_set_indexed_timestamp (sel 33) or s_get_value (sel 10) which may dereference
+   pointers from the object's property dictionary
+
+### Debugging next steps
+- os_log added (commit 08a243f) — next build will show [ios27] output in device logs
+- Kernel slide discovery added — will work once kread is functional
+- Build and run → check os_log output for phase1 return codes and uaf_is_ready status
+- If confirms kread returns garbage → rework IOSurfaceKRead gadget

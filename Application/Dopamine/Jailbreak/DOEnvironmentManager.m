@@ -772,6 +772,10 @@ extern char **environ;
 
 - (BOOL)isPPLBypassRequired
 {
+    // iOS 27+: ios27 exploit handles SPTM internally, no separate bypass module needed
+    if (@available(iOS 27.0, *)) {
+        return NO;
+    }
     return [self isArm64e];
 }
 

@@ -229,6 +229,14 @@ typedef NS_ENUM(NSInteger, JBErrorCode) {
 
 - (NSError *)buildPhysRWPrimitive
 {
+    // If the exploit already provides complete primitives (kread + kwrite + phystokv),
+    // skip PTE-based physrw setup — it requires SPTM-bypassed physwrite for PTE manipulation
+    // which is unavailable on iOS 27+ SPTM devices without a separate bypass module.
+    // The libjailbreak fallback chain derives physread/physwrite from kread+phystokv automatically.
+    if (gPrimitives.kreadbuf && gPrimitives.kwritebuf && gPrimitives.phystokv) {
+        return nil;
+    }
+
     int r = -1;
     if (device_supports_physrw_pte()) {
         r = libjailbreak_physrw_pte_init(false, 0);

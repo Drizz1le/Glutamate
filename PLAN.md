@@ -120,3 +120,35 @@ struct pipe (XNU bsd/sys/pipe.h):
 - [x] iosurface_discover_ptov_table() scan fallback for when ksymbol unavailable
 - [ ] Add igi_v2q sub-offsets to info.h (not strictly needed, using defines in igmp.h)
 - [x] CI build 49962467853 PASSED — all changes compile with zero code warnings
+- [x] install_name_tool script added to ios27 target (fixes @loader_path/libjailbreak.dylib)
+
+## Device Hang: "Building Phys R/W Primitive" — Root Cause Analysis
+
+### Problem
+On iPad Air M2 (arm64e, SPTM, iOS 27.0.1), jailbreak hangs after exploit_init returns.
+
+### Root Cause (3 issues found)
+1. **No SPTM bypass module for iOS 27 on A14+**
+   - `isPPLBypassRequired` returns YES (arm64e)
+   - `DOExploit.isSupported` always returns YES (no plist range check!)
+   - momentarius IS selected but fails: its switch(cpu_family) only handles A12/A13
+   - momentarius_init returns -1 → "Failed to bypass PPL" error
+   - iPad Air M2 (M2 chip) is not A12/A13, not handled
+
+2. **buildPhysRWPrimitive requires SPTM-bypassed physwrite**
+   - `physrw_pte_handoff` writes PTEs via physwrite64
+   - On SPTM: kernel can't write page tables (stage-2 protected by SPTM at EL2)
+   - Both PTE path and non-PTE path in buildPhysRWPrimitive need PTE writes
+   - Without real SPTM bypass (like Titan's GPU DMA), PTE writes fail/panic
+
+3. **libjailbreak_physrw_pte_init destroys working primitives**
+   - Always sets kreadbuf=NULL, kwritebuf=NULL after PTE setup
+   - Ignores physrw_pte_handoff return code (always returns 0)
+   - If PTE setup fails, all primitives are broken from this point
+
+### Fix Plan (3 files, minimal changes)
+- [ ] DOEnvironmentManager.m: skip PPL requirement on iOS 27+ (ios27 handles internally)
+- [ ] DOJailbreaker.m buildPhysRWPrimitive: skip when kreadbuf+kwritebuf+phystokv already set
+- [ ] DOJailbreaker.m cleanUpExploits: skip kernel exploit cleanup when no PTE physrw
+- [ ] ios27.m exploit_deinit: no-op (primitives depend on exploit state staying alive)
+- [ ] Verify full chain makes sense end-to-end

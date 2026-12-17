@@ -104,8 +104,14 @@ struct pipe (XNU bsd/sys/pipe.h):
 ## Current step
 - [x] CVE doc verification
 - [x] Fixed igmp.h offsets (IGI_V2Q_OFFSET, IGI_RELINMLIST_OFFSET, struct igmp_ifqueue)
-- [ ] Add igi_v2q sub-offsets to info.h
-- [ ] Implement igmp_recover_v2q_mbuf()
-- [ ] Implement pipe buffer discovery
-- [ ] Implement igmp_weaponize_kwrite() orchestrator
-- [ ] Wire gPrimitives.kwritebuf in ios27.m
+- [x] igmp_recover_v2q_mbuf() — reads mbuf from igi_v2q.ifq_head
+- [x] igmp_find_pipe_kaddr() — proc walk → filedesc → fileglob → pipe
+- [x] igmp_weaponize_kwrite() — zone GC crossover + OOL spray + pipe corruption
+- [x] igmp_pipe_kwritebuf() — arbitrary kwrite via corrupted pipe OOB write
+- [x] Wire gPrimitives.kwritebuf in igmp_weaponize_kwrite()
+- [x] ios27_phystokv() — ptov_table walk for PA→VA translation
+- [x] Wire gPrimitives.phystokv in exploit_init()
+- [x] exploit_diagnostic() — safe read-only mode for hardware verification
+- [x] Removed dead setup_fake_in_multi() (fixes -Wunused-function)
+- [ ] CI build on 27.0.1 — waiting (run 49952371715)
+- [ ] Add igi_v2q sub-offsets to info.h (not strictly needed, using defines in igmp.h)

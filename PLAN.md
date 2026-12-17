@@ -234,8 +234,31 @@ Our CVE-2026-112477 is a different class of bug (IOSurface-specific UAF).
 5. Candidate: s_set_indexed_timestamp (sel 33) or s_get_value (sel 10) which may dereference
    pointers from the object's property dictionary
 
-### Debugging next steps
-- os_log added (commit 08a243f) — next build will show [ios27] output in device logs
-- Kernel slide discovery added — will work once kread is functional
-- Build and run → check os_log output for phase1 return codes and uaf_is_ready status
-- If confirms kread returns garbage → rework IOSurfaceKRead gadget
+### FIX APPLIED (commit 267c5d8) — IOSurfaceKRead rewrite
+
+All 4 root causes addressed:
+
+1. **Connection kept alive**: Removed `IOServiceClose` from trigger. The race between
+   sel17 and Lock/Unlock pressure threads runs on the SAME connection. Surface stays
+   accessible for reads after corruption.
+
+2. **OOL Mach message spray**: Replaced IOSurface object spray with OOL messages that
+   place a controlled 64-bit pointer at offset 0xC0 (UseCountPtr). Full address encoding.
+
+3. **Multiple race attempts**: 10 race attempts × 50 rapid sel17 calls each, with 4
+   Lock/Unlock pressure threads. Logs useCount before and after each attempt.
+
+4. **UseCountPtr gadget IS valid**: Confirmed by DarkSword.m — `iosurface_read32` does
+   exactly `*(UseCountPtr + 0x14)` via selector 16. The gadget was always correct; the
+   problem was not reaching the corrupted surface.
+
+5. **Kread sanity check**: After wiring kreadbuf, reads MH_MAGIC from kernel base.
+   If it's not `0x100000cfeedfacf`, clears gPrimitives.kreadbuf to prevent silent
+   chain failure. All downstream phases see NULL kreadbuf and can bail cleanly.
+
+### What to watch in next device run
+- `[IOSurfaceKRead]` and `[ios27]` lines in os_log (via Console.app or `log stream`)
+- Baseline useCount value (should be a small int like 1)
+- After race: did useCount change? If > 0x1000, corruption was successful
+- Sanity check: `kread64(kernel_base) = 0x...` — 0x100000cfeedfacf means working
+- If sanity check fails: "KREAD SANITY CHECK FAILED" in log, chain stops early

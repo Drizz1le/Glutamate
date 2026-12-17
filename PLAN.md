@@ -113,5 +113,10 @@ struct pipe (XNU bsd/sys/pipe.h):
 - [x] Wire gPrimitives.phystokv in exploit_init()
 - [x] exploit_diagnostic() — safe read-only mode for hardware verification
 - [x] Removed dead setup_fake_in_multi() (fixes -Wunused-function)
-- [ ] CI build on 27.0.1 — waiting (run 49952371715)
+- [x] CI build on 27.0.1 — PASSING (runs 49955236636, 49957498604 both ✓)
+- [x] Fixed duplicate UUIDs in pbxproj (framework build files collided with file refs)
+- [x] Fixed mach_port_destroy deprecation warning → mach_port_deallocate
+- [x] AVE2→IGMP bridge: verify igi_version after OOB, skip explicit downgrade if corrupted
+- [x] iosurface_discover_ptov_table() scan fallback for when ksymbol unavailable
 - [ ] Add igi_v2q sub-offsets to info.h (not strictly needed, using defines in igmp.h)
+- [ ] Waiting: CI run for latest push (AVE2 bridge + ptov scan)

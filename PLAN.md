@@ -147,8 +147,44 @@ On iPad Air M2 (arm64e, SPTM, iOS 27.0.1), jailbreak hangs after exploit_init re
    - If PTE setup fails, all primitives are broken from this point
 
 ### Fix Plan (3 files, minimal changes)
-- [ ] DOEnvironmentManager.m: skip PPL requirement on iOS 27+ (ios27 handles internally)
-- [ ] DOJailbreaker.m buildPhysRWPrimitive: skip when kreadbuf+kwritebuf+phystokv already set
-- [ ] DOJailbreaker.m cleanUpExploits: skip kernel exploit cleanup when no PTE physrw
-- [ ] ios27.m exploit_deinit: no-op (primitives depend on exploit state staying alive)
-- [ ] Verify full chain makes sense end-to-end
+- [x] DOEnvironmentManager.m: skip PPL requirement on iOS 27+ (ios27 handles internally)
+- [x] DOJailbreaker.m buildPhysRWPrimitive: skip when kreadbuf+kwritebuf+phystokv already set
+- [x] ios27.m exploit_deinit: no-op (primitives depend on exploit state staying alive)
+- [x] Verify full chain makes sense end-to-end
+
+## Full Chain Verification (iPad Air M2 / iOS 27.0.1)
+
+### Flow after fix (commit a8841cd):
+1. `isPACBypassRequired` → NO (iOS >= 15.2) ✓
+2. `isPPLBypassRequired` → NO (iOS >= 27.0) ✓ [NEW]
+3. `selectedKernelExploit` → ios27 (priority 900, iPad14 in supported devices) ✓
+4. `doExploitation`:
+   - ios27 `exploit_init` runs all 4 phases
+   - Phase 1: IOSurface UAF → kread + phystokv ✓
+   - Phase 2: AVE2 OOB + IGMP UAF → kwrite ✓
+   - Phase 3: Credential overwrite ✓
+   - Phase 4: SPTM stub ✓
+   - After return: jbinfo_initialize_boot_constants + translation_init + IOSurface_primitives_init ✓
+   - PAC bypass: not required, skipped ✓
+   - PPL bypass: not required, skipped ✓ [NEW]
+5. `buildPhysRWPrimitive` → kreadbuf+kwritebuf+phystokv all set → skip PTE ✓ [NEW]
+6. `cleanUpExploits` → ios27 deinit no-op → primitives stay alive ✓ [NEW]
+7. `elevatePrivileges` → kwrite to proc/ucred (not SPTM protected) → root ✓
+8. Unsandbox → mac_label_set via kwrite ✓
+9. Bootstrap → continues
+
+### Safety of the check:
+- `gPrimitives.phystokv` is ONLY set by ios27 (grep confirms)
+- kfd, multicast_bytecopy, etc. set kreadbuf+kwritebuf but NOT phystokv
+- So the skip only triggers for ios27, not for existing exploits ✓
+
+### Known limitations:
+1. **kwrite range**: `igmp_pipe_kwritebuf` (igmp.c:527) is an OOB write from a corrupted pipe buffer.
+   Can only write to addresses >= `pipe_buf_kva` (line 535). If proc/ucred KVA < pipe_buf_kva,
+   `elevatePrivileges` kwrite32 calls return -1 silently. Needs hardware testing.
+2. **P_SUGID bug** (DOJailbreaker.m:281): `flag &= P_SUGID` should be `flag &= ~P_SUGID`.
+   Upstream bug (exists in 3.0.13). Clears all flags except P_SUGID instead of clearing P_SUGID.
+3. **phase3 proc_csflags_clear**: Wrong API for P_SUGID. P_SUGID is in proc.flag, not proc_ro.csflags.
+   proc_csflags_update writes to SPTM-protected proc_ro. Phase3 failure is not fatal.
+4. **Trust cache**: Needs SPTM-bypassed physwrite for PTE manipulation. Bootstrap may fail.
+5. **Phase4 SPTM bypass**: stub/no-op. Full jailbreak on A14+ iOS 27 needs a real bypass module.

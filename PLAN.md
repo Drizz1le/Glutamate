@@ -256,9 +256,37 @@ All 4 root causes addressed:
    If it's not `0x100000cfeedfacf`, clears gPrimitives.kreadbuf to prevent silent
    chain failure. All downstream phases see NULL kreadbuf and can bail cleanly.
 
+### Additional fixes (commit 14be916, d6c919d)
+
+6. **Pressure threads now race through SAME UserClient**: Previous code used
+   `IOSurfaceLock/Unlock` via the framework API, which creates a SEPARATE IOKit
+   connection. The sel17 async call and Lock/Unlock were racing on DIFFERENT
+   UserClient objects — the race could never trigger the UAF. Fixed to use
+   `IOConnectCallMethod` with selectors 2/3 directly on `g_iosurface_connect`.
+
+7. **Added kptr extraction via lookup (selector 4)**: CVE doc says "Extract kptr
+   at +0x098 within CopyAllValues" but the code never tried to read back stale
+   object data after the race. Now calls selector 4 (lookup_surface) after the
+   race and checks offset +0x098 for kernel pointers. Includes hex dump of the
+   surrounding 0x80–0xD0 region for diagnostics.
+
+8. **Removed surface mismatch**: The init created a surface via fast path (selector 6)
+   then created a SECOND surface via `IOSurfaceCreate` for the pressure thread's
+   Mach port. The pressure threads were Lock/Unlocking the wrong surface.
+   Simplified to fast-path only.
+
+9. **IOConnectCallAsyncMethod arg count fix**: Was passing 12 args, needs 13
+   (missing referenceCnt parameter).
+
+10. **Renamed ios27.m local iosurface_discover_ptov_table → ios27_discover_ptov_table**:
+    Avoided static-follows-non-static conflict with the extern declaration in
+    IOSurfaceKRead.h.
+
 ### What to watch in next device run
 - `[IOSurfaceKRead]` and `[ios27]` lines in os_log (via Console.app or `log stream`)
 - Baseline useCount value (should be a small int like 1)
 - After race: did useCount change? If > 0x1000, corruption was successful
+- **NEW**: lookup[+0x098] value — if it looks like 0xFFFFFExx_xxxxxxxx, kptr leaked
+- **NEW**: hex dump of lookup output around +0x080 to +0x0D0 — shows raw object data
 - Sanity check: `kread64(kernel_base) = 0x...` — 0x100000cfeedfacf means working
 - If sanity check fails: "KREAD SANITY CHECK FAILED" in log, chain stops early

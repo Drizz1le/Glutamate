@@ -27,7 +27,7 @@ Convert the IGMP UAF fixed-offset write gadget into a general `kwritebuf` compat
    included nonexistent ifq_ifp). Fixed to match XNU if_var.h.
 
 ### CVE-2026-112477 (IOSurface) — Mostly Correct
-- Trigger mechanism (sel17/sel18 race) matches XNU source
+- Trigger mechanism: sel17/sel18 race was WRONG (sel17 is IOGPU, not IOSurface). Fixed to sel 40/37/39.
 - Patch description (+0xf1 sticky flag) is plausible
 - kwrite research (143+ paths dead) is consistent with code comments
 - No offset errors found in doc

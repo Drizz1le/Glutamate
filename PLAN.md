@@ -307,10 +307,29 @@ All 4 root causes addressed:
 14. **All logging via os_log**: 105 printf calls in ios27.m and 75 in igmp.c
     converted to ios27_log/igmp_log/diag_log macros (printf + os_log_error).
 
+### Fixes Applied (commit TBD — sel 40 + IOCFSerialize + shared events)
+15. **Selector 17 → 40**: sel 17 doesn't exist for IOSurface (it's IOGPU). The only
+    async IOSurface selector is 40 (add_shared_event_notification_port). Verified from
+    weightBufs/IOSurface.c:113.
+16. **Selectors 2/3 → 37/39**: Lock/Unlock (sel 2/3) not verified in any codebase exploit.
+    Replaced with signal_shared_event (sel 37) + notify_shared_event (sel 39) which
+    contend on the same shared event machinery as sel 40.
+17. **IOCFSerialize for sel 0**: NSPropertyListSerialization sends XML plist; IOKit kernel
+    expects IOCFSerialize binary format (kOSSerializeBinarySignature = 0x000000D3).
+    Declared IOCFSerialize in IOSurfaceKRead.h (from kfd/IOSurface_shared.h:87).
+18. **Shared event setup**: Create shared event (sel 36) before race. Race threads use
+    this shared event ID for signal/notify contention.
+19. **Proper async parameters**: sel 40 needs wake_port with receive+send rights and
+    8 reference values (from weightBufs/IOSurface.c:113 signature).
+20. **Enhanced logging**: All non-zero qwords in lookup output dumped, broader kernel
+    pointer detection patterns (0xFFFFFE, 0xFFFFFF, 0xFFFFF0 >> 36).
+
 ### What to watch in next device run
-- Did `IOSurfaceCreate` framework API succeed? Look for "Framework surface created (id=0x...)"
-- If surface created: does useCount selector 16 work? Baseline should be small int (1-3)
-- After race: did useCount change? If > 0x1000, corruption detected
-- lookup[+0x098] value — 0xFFFFFExx_xxxxxxxx = kptr leaked
-- Sanity check: `kread64(kernel_base) = 0x...` — 0x100000cfeedfacf means working
-- If sanity check fails: "KREAD SANITY CHECK FAILED" in log, chain stops early
+- Surface creation: "create_serialized: surface_id=0x..." (sel 0 + IOCFSerialize)
+  or "Framework surface created (id=0x...)" (last resort)
+- Shared event: "Shared event created: 0x..." (sel 36 succeeded)
+- Race: "After race: useCount = 0x..." — 10 attempts logged
+- Lookup: "lookup hex dump (non-zero qwords):" — full scan of output
+- Kptr: "KPTR LEAK from lookup: 0xFFFFFE..." or "possible kptr at +0x..."
+- Sanity: `kread64(kernel_base) = 0x100000cfeedfacf` means kread works
+- If sel 36 fails: "create_shared_event (sel 36) failed: 0x..." — may need REA verification

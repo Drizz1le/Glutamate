@@ -282,11 +282,35 @@ All 4 root causes addressed:
     Avoided static-follows-non-static conflict with the extern declaration in
     IOSurfaceKRead.h.
 
+### Device Run Results (run.txt, build before e0f7e7b)
+1. **Surface creation FAILS**: `create_surface failed: 0xe00002c2` (kIOReturnBadArgument)
+   - Fast path selector 6 rejects the IOSurfaceFastCreateArgs struct on iOS 27
+   - Both 0x4000 and 0x100 alloc sizes rejected
+   - Root cause: iOS 27 likely changed the external method table or struct format
+2. **All 10 race attempts fail**: useCount=0xdead02c2 — `0xDEAD` prefix means
+   get_use_count also returns kIOReturnBadArgument (surface_id=0, no surface exists)
+3. **Lookup (selector 4) fails**: same 0xe00002c2 — no valid surface to look up
+4. **OOL spray works**: 1024 messages sent (target=0xfffffe0007004000)
+5. **g_uaf_ready set to true despite failure** → kreadbuf wired to broken function
+6. **Log stops after "gPrimitives.kreadbuf + phystokv wired"** — kread returns garbage,
+   discover_kernel_slide stalls or silently fails
+
+### Fixes Applied (commits 9ee6c2f, 4beac58)
+11. **IOSurfaceCreate framework API fallback**: When fast path (sel 6) fails,
+    use IOSurfaceCreate() with CFDictionary (plist-serialized). Framework API
+    is maintained by Apple and survives ABI changes between iOS versions.
+12. **Guard iosurface_uaf_trigger**: Now returns -1 when surface_id==0, preventing
+    10 useless race attempts and the false `g_uaf_ready = true`.
+13. **Phase 3 removed**: Was using proc_csflags_clear (writes to proc_ro.csflags)
+    for P_SUGID which is in proc.flag. The real credential overwrite is in
+    DOJailbreaker.m elevatePrivileges.
+14. **All logging via os_log**: 105 printf calls in ios27.m and 75 in igmp.c
+    converted to ios27_log/igmp_log/diag_log macros (printf + os_log_error).
+
 ### What to watch in next device run
-- `[IOSurfaceKRead]` and `[ios27]` lines in os_log (via Console.app or `log stream`)
-- Baseline useCount value (should be a small int like 1)
-- After race: did useCount change? If > 0x1000, corruption was successful
-- **NEW**: lookup[+0x098] value — if it looks like 0xFFFFFExx_xxxxxxxx, kptr leaked
-- **NEW**: hex dump of lookup output around +0x080 to +0x0D0 — shows raw object data
+- Did `IOSurfaceCreate` framework API succeed? Look for "Framework surface created (id=0x...)"
+- If surface created: does useCount selector 16 work? Baseline should be small int (1-3)
+- After race: did useCount change? If > 0x1000, corruption detected
+- lookup[+0x098] value — 0xFFFFFExx_xxxxxxxx = kptr leaked
 - Sanity check: `kread64(kernel_base) = 0x...` — 0x100000cfeedfacf means working
 - If sanity check fails: "KREAD SANITY CHECK FAILED" in log, chain stops early
